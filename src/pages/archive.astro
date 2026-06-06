@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { groupByYear, formatDate } from '@/utils/date';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const grouped = groupByYear(posts);
+---
+
+<BaseLayout title="归档 - VCATBLOG" description="所有文章按时间归档">
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <header class="glass rounded-card p-8 mb-8">
+      <h1 class="text-3xl font-bold text-gradient-sakura mb-2">📚 归档</h1>
+      <p class="text-gray-500 dark:text-gray-400">共 {posts.length} 篇文章 ✨</p>
+    </header>
+
+    <div class="space-y-8">
+      {grouped.map(({ year, posts: yearPosts }) => (
+        <section>
+          <div class="flex items-center gap-3 mb-4">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+              <span class="text-sakura-400">🌸</span> {year}
+            </h2>
+            <div class="flex-1 h-px bg-gradient-to-r from-sakura-200/60 to-transparent dark:from-sakura-800/30"></div>
+            <span class="text-xs text-gray-400 glass-sm px-2 py-0.5 rounded-tag">{yearPosts.length} 篇</span>
+          </div>
+
+          <div class="glass rounded-card overflow-hidden divide-y divide-sakura-100/40 dark:divide-sakura-900/20">
+            {yearPosts.map((post) => (
+              <a
+                href={`/blog/${post.slug}`}
+                class="flex items-baseline gap-5 px-6 py-4 hover:bg-sakura-50/50 dark:hover:bg-sakura-900/10 transition-colors duration-200 group"
+              >
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap font-mono w-20"
+                >
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span class="text-gray-700 dark:text-gray-200 group-hover:text-sakura-500 dark:group-hover:text-sakura-400 transition-colors">
+                  {post.data.title}
+                </span>
+                {post.data.tags[0] && (
+                  <span class="ml-auto text-xs text-sakura-400/60 hidden sm:inline">{post.data.tags[0]}</span>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

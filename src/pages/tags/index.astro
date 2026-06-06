@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
+
+const tagMap = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
+  }
+}
+
+const tags = [...tagMap.entries()].sort((a, b) => b[1] - a[1]);
+const maxCount = Math.max(...tags.map(([, c]) => c), 1);
+---
+
+<BaseLayout title="标签 - VCATBLOG" description="按标签浏览文章">
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <header class="glass rounded-card p-8 mb-8">
+      <h1 class="text-3xl font-bold text-gradient-sakura mb-2">🏷️ 标签</h1>
+      <p class="text-gray-500 dark:text-gray-400">共 {tags.length} 个标签 ✨</p>
+    </header>
+
+    <div class="glass rounded-card p-8">
+      <div class="flex flex-wrap gap-3 justify-center">
+        {tags.map(([tag, count], i) => {
+          const size = Math.max(0.85, 0.85 + (count / maxCount) * 0.5);
+          const colors = [
+            'bg-sakura-50/80 text-sakura-500 border-sakura-200/50 dark:bg-sakura-900/20 dark:text-sakura-400 dark:border-sakura-800/30',
+            'bg-lavender-50/80 text-lavender-500 border-lavender-200/50 dark:bg-lavender-900/20 dark:text-lavender-400 dark:border-lavender-800/30',
+            'bg-sky-50/80 text-sky-500 border-sky-200/50 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-800/30',
+            'bg-mint-50/80 text-mint-500 border-mint-200/50 dark:bg-mint-900/20 dark:text-mint-400 dark:border-mint-800/30',
+            'bg-peach-50/80 text-peach-500 border-peach-200/50 dark:bg-peach-900/20 dark:text-peach-400 dark:border-peach-800/30',
+          ];
+          return (
+            <a
+              href={`/tags/${tag}`}
+              class={`inline-flex items-center gap-2 px-5 py-2.5 rounded-tag border transition-all duration-300 hover:shadow-glass hover:-translate-y-0.5 ${colors[i % colors.length]}`}
+              style={`font-size: ${size}rem`}
+            >
+              ✦ {tag}
+              <span class="text-xs opacity-50">({count})</span>
+            </a>
+          );
+        })}
+      </div>
+
+      {tags.length === 0 && (
+        <p class="text-center text-gray-400 py-12">暂无标签 🌸</p>
+      )}
+    </div>
+  </div>
+</BaseLayout>

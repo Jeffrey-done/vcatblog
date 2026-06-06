@@ -1,0 +1,41 @@
+---
+---
+
+<section class="mt-14 pt-8">
+  <div class="h-px accent-line rounded-pill mb-8"></div>
+  <h3 class="text-lg font-bold text-gradient-sakura mb-6 flex items-center gap-2">
+    <span>💬</span> 评论
+  </h3>
+  <div class="glass rounded-card p-6" id="giscus-container">
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo="your-username/your-repo"
+      data-repo-id="your-repo-id"
+      data-category="Announcements"
+      data-category-id="your-category-id"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="zh-CN"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async
+    ></script>
+  </div>
+</section>
+
+<script is:inline>
+  function updateGiscusTheme() {
+    const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (iframe) {
+      iframe.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+    }
+  }
+  const observer = new MutationObserver(updateGiscusTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+</script>

@@ -1,0 +1,31 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { headings } = Astro.props;
+const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{filteredHeadings.length > 0 && (
+  <nav class="hidden xl:block sticky top-24 self-start w-56">
+    <div class="glass rounded-card p-5">
+      <h4 class="text-sm font-bold text-gradient-sakura mb-4 flex items-center gap-2">
+        <span>📑</span> 目录
+      </h4>
+      <ul class="space-y-2 text-sm">
+        {filteredHeadings.map((heading) => (
+          <li class:list={[heading.depth === 3 && 'ml-4']}>
+            <a
+              href={`#${heading.slug}`}
+              class="block py-1 text-gray-400 hover:text-sakura-500 dark:text-gray-500 dark:hover:text-sakura-400 transition-colors duration-200"
+            >
+              {heading.depth === 3 && <span class="text-sakura-300 mr-1">·</span>}
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}

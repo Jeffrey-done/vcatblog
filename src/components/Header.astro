@@ -1,0 +1,99 @@
+---
+const navLinks = [
+  { href: '/', label: '首页', icon: '🏠' },
+  { href: '/archive', label: '归档', icon: '📚' },
+  { href: '/tags', label: '标签', icon: '🏷️' },
+  { href: '/about', label: '关于', icon: '💌' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="fixed top-0 left-0 right-0 z-50">
+  <!-- Accent gradient line -->
+  <div class="h-[2px] accent-line"></div>
+
+  <nav class="glass-strong">
+    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-card bg-gradient-to-br from-sakura-400 to-lavender-400 flex items-center justify-center text-white font-bold text-lg shadow-glow group-hover:shadow-glow-lg transition-shadow duration-300">
+          V
+        </div>
+        <span class="text-lg font-bold text-gradient-sakura hidden sm:inline">VCATBLOG</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="flex items-center gap-1">
+        {navLinks.map(({ href, label, icon }) => (
+          <a
+            href={href}
+            class:list={[
+              'px-4 py-2 rounded-btn text-sm font-medium transition-all duration-300 flex items-center gap-1.5',
+              currentPath === href || (href !== '/' && currentPath.startsWith(href))
+                ? 'bg-sakura-100/80 text-sakura-600 dark:bg-sakura-900/30 dark:text-sakura-300 shadow-sm'
+                : 'text-gray-500 hover:text-sakura-500 hover:bg-sakura-50/60 dark:text-gray-400 dark:hover:text-sakura-400 dark:hover:bg-sakura-900/20',
+            ]}
+          >
+            <span class="text-base">{icon}</span>
+            <span class="hidden sm:inline">{label}</span>
+          </a>
+        ))}
+
+        <!-- Search button -->
+        <button
+          id="search-toggle"
+          class="p-2.5 rounded-btn text-gray-400 hover:text-sakura-500 hover:bg-sakura-50/60 dark:hover:text-sakura-400 dark:hover:bg-sakura-900/20 transition-all duration-300 ml-1"
+          aria-label="搜索"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+
+        <!-- Theme toggle -->
+        <button
+          id="theme-toggle"
+          class="p-2.5 rounded-btn text-gray-400 hover:text-lavender-500 hover:bg-lavender-50/60 dark:hover:text-lavender-400 dark:hover:bg-lavender-900/20 transition-all duration-300"
+          aria-label="切换暗色模式"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px] hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px] block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  // Theme toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  // Search toggle
+  const searchToggle = document.getElementById('search-toggle');
+  searchToggle?.addEventListener('click', () => {
+    const dialog = document.getElementById('search-dialog');
+    if (dialog) {
+      dialog.classList.toggle('hidden');
+      if (!dialog.classList.contains('hidden')) {
+        dialog.querySelector('input')?.focus();
+      }
+    }
+  });
+
+  // Keyboard shortcut: Cmd/Ctrl + K
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('search-toggle')?.click();
+    }
+  });
+</script>

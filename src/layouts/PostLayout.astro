@@ -1,0 +1,102 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import Comments from '@/components/Comments.astro';
+import { formatDate } from '@/utils/date';
+import { readingTime } from '@/utils/reading-time';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  tags: string[];
+  cover?: string;
+  headings: { depth: number; slug: string; text: string }[];
+  content: string;
+}
+
+const { title, description, pubDate, updatedDate, tags, cover, headings, content } = Astro.props;
+const time = readingTime(content);
+---
+
+<BaseLayout title={title} description={description} image={cover}>
+  <article class="max-w-5xl mx-auto px-6 py-10">
+    <!-- Article header card -->
+    <header class="glass rounded-card overflow-hidden mb-10">
+      {cover && (
+        <div class="relative h-64 sm:h-80 overflow-hidden">
+          <img src={cover} alt={title} class="w-full h-full object-cover" loading="eager" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+        </div>
+      )}
+
+      <div class="p-8">
+        <!-- Meta -->
+        <div class="flex flex-wrap items-center gap-3 text-sm text-gray-400 dark:text-gray-500 mb-5">
+          <time datetime={pubDate.toISOString()} class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
+            <span>📅</span> {formatDate(pubDate)}
+          </time>
+          <span class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
+            <span>⏱️</span> {time}
+          </span>
+          {updatedDate && (
+            <span class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
+              <span>✏️</span> 更新于 {formatDate(updatedDate)}
+            </span>
+          )}
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-50 mb-4 leading-tight">
+          {title}
+        </h1>
+
+        <!-- Description -->
+        <p class="text-lg text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">{description}</p>
+
+        <!-- Tags -->
+        <div class="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <a
+              href={`/tags/${tag}`}
+              class="px-4 py-1.5 text-sm rounded-tag bg-sakura-50/80 text-sakura-500 hover:bg-sakura-100 dark:bg-sakura-900/20 dark:text-sakura-400 dark:hover:bg-sakura-900/30 border border-sakura-200/50 dark:border-sakura-800/30 transition-all duration-300"
+            >
+              ✦ {tag}
+            </a>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <!-- Article body -->
+    <div class="flex gap-8">
+      <div class="flex-1 min-w-0">
+        <div class="glass rounded-card p-8 sm:p-10">
+          <div class="prose">
+            <slot />
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <Comments />
+      </div>
+
+      <!-- Table of Contents -->
+      <TableOfContents headings={headings} />
+    </div>
+
+    <!-- Back to blog -->
+    <div class="mt-12">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 glass px-6 py-3 rounded-btn text-sakura-500 hover:text-sakura-600 hover:shadow-glass transition-all duration-300 group"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        返回文章列表
+      </a>
+    </div>
+  </article>
+</BaseLayout>

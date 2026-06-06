@@ -1,0 +1,69 @@
+---
+---
+
+<div id="search-dialog" class="hidden fixed inset-0 z-[100] bg-sakura-900/20 dark:bg-black/40 backdrop-blur-sm flex items-start justify-center pt-[15vh]">
+  <div class="glass-strong rounded-card shadow-glass-lg w-full max-w-lg mx-4 overflow-hidden">
+    <!-- Search input -->
+    <div class="flex items-center gap-3 px-5 py-4 border-b border-sakura-100/50 dark:border-sakura-900/20">
+      <span class="text-sakura-400">🔍</span>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="搜索文章..."
+        class="flex-1 bg-transparent outline-none text-gray-800 dark:text-gray-200 placeholder-gray-400 text-sm"
+      />
+      <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 text-xs text-gray-400 bg-sakura-50/80 dark:bg-sakura-900/20 rounded-btn border border-sakura-200/50 dark:border-sakura-800/30">ESC</kbd>
+    </div>
+    <!-- Results -->
+    <div id="search-results" class="max-h-80 overflow-y-auto p-3">
+      <p class="text-center text-gray-400 py-8 text-sm">输入关键词开始搜索 ✨</p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  function initSearch() {
+    const dialog = document.getElementById('search-dialog');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!dialog || !input || !results) return;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') dialog.classList.add('hidden');
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.classList.add('hidden');
+    });
+
+    let debounceTimer;
+    input.addEventListener('input', (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
+        const query = e.target.value.trim();
+        if (!query) {
+          results.innerHTML = '<p class="text-center text-gray-400 py-8 text-sm">输入关键词开始搜索 ✨</p>';
+          return;
+        }
+        try {
+          const pagefind = await import('/pagefind/pagefind.js');
+          const search = await pagefind.search(query);
+          const items = await Promise.all(search.results.slice(0, 10).map((r) => r.data()));
+          if (items.length === 0) {
+            results.innerHTML = '<p class="text-center text-gray-400 py-8 text-sm">没有找到相关文章 🥺</p>';
+            return;
+          }
+          results.innerHTML = items.map((item) => `
+            <a href="${item.url}" class="block px-4 py-3 rounded-btn hover:bg-sakura-50/80 dark:hover:bg-sakura-900/20 transition-colors duration-200">
+              <div class="font-medium text-gray-800 dark:text-gray-100 text-sm">${item.meta.title || '无标题'}</div>
+              <div class="text-xs text-gray-400 dark:text-gray-500 line-clamp-2 mt-1">${item.excerpt}</div>
+            </a>
+          `).join('');
+        } catch {
+          results.innerHTML = '<p class="text-center text-gray-400 py-8 text-sm">搜索功能仅在构建后可用 🔧</p>';
+        }
+      }, 200);
+    });
+  }
+  initSearch();
+</script>

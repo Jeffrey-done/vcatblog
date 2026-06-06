@@ -1,0 +1,38 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-20">
+  <!-- Gradient divider -->
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="h-px accent-line rounded-pill"></div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <div class="glass rounded-card px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500">
+          <span>© {currentYear}</span>
+          <span class="text-gradient-sakura font-semibold">VCATBLOG</span>
+          <span>·</span>
+          <span>Made with</span>
+          <span class="text-sakura-400 animate-pulse">♡</span>
+          <span>by</span>
+          <a href="/about" class="text-sakura-400 hover:text-sakura-500 transition-colors">VCAT</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="/rss.xml" class="p-2 rounded-btn text-gray-400 hover:text-peach-400 hover:bg-peach-50/60 dark:hover:text-peach-400 dark:hover:bg-peach-900/20 transition-all duration-300" aria-label="RSS">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.37 20 6.18 20C5 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/>
+            </svg>
+          </a>
+          <a href="https://github.com" target="_blank" rel="noopener" class="p-2 rounded-btn text-gray-400 hover:text-lavender-500 hover:bg-lavender-50/60 dark:hover:text-lavender-400 dark:hover:bg-lavender-900/20 transition-all duration-300" aria-label="GitHub">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
