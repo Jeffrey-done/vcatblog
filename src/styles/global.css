@@ -1,8 +1,7 @@
-/* ===== Fonts ===== */
+﻿/* ===== Fonts ===== */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ===== KaTeX ===== */
-@import url('https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css');
 
 @tailwind base;
 @tailwind components;
@@ -96,7 +95,7 @@
   /* Sparkle dots */
   .sparkle::before,
   .sparkle::after {
-    content: '✦';
+    content: '鉁?;
     position: absolute;
     font-size: 10px;
     color: #f9adc8;
@@ -166,7 +165,7 @@
     padding-left: 0;
   }
   .prose ul li::before {
-    content: '🌸';
+    content: '馃尭';
     @apply mr-2 text-sm;
   }
   .prose ol {
@@ -259,3 +258,88 @@
 .fade-in-up {
   animation: fadeInUp 0.5s ease-out forwards;
 }
+
+
+/* ===== Copy Code Button ===== */
+.copy-code-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.prose pre:hover .copy-code-btn {
+  opacity: 1;
+}
+.copy-code-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+}
+.dark .copy-code-btn {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ===== Skeleton Loading ===== */
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(236, 72, 153, 0.08) 25%,
+    rgba(236, 72, 153, 0.15) 50%,
+    rgba(236, 72, 153, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg,
+    rgba(180, 155, 255, 0.08) 25%,
+    rgba(180, 155, 255, 0.15) 50%,
+    rgba(180, 155, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+
+/* ===== Focus Visible (keyboard nav) ===== */
+*:focus {
+  outline: none;
+}
+*:focus-visible {
+  outline: 2px solid #ec4899;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip to content link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: white;
+  border-radius: 0 0 8px 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+

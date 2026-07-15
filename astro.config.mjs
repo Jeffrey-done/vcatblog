@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+﻿import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
@@ -7,6 +7,8 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://vcatblog.pages.dev',
+  trailingSlash: 'ignore',
+  compressHTML: true,
   integrations: [
     mdx(),
     sitemap(),
@@ -21,6 +23,15 @@ export default defineConfig({
         dark: 'github-dark',
       },
       wrap: true,
+    },
+    syntaxHighlight: 'shiki',
+  },
+  build: {
+    // Optimize asset handling
+    assetsPrefix: true,
+    // Minify HTML, CSS, JS
+    minify: {
+      collapseWhitespace: true,
     },
   },
 });

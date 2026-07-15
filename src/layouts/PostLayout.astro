@@ -1,4 +1,4 @@
----
+﻿---
 import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import Comments from '@/components/Comments.astro';
@@ -20,13 +20,16 @@ const { title, description, pubDate, updatedDate, tags, cover, headings, content
 const time = readingTime(content);
 ---
 
-<BaseLayout title={title} description={description} image={cover}>
+<BaseLayout title={title} description={description} image={cover} isPost={true} pubDate={pubDate} updatedDate={updatedDate} tags={tags}>
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress" class="fixed top-[42px] left-0 right-0 h-[2px] z-[60] bg-gradient-to-r from-sakura-400 via-lavender-400 to-sky-400 transition-all duration-150" style="width: 0%" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="文章阅读进度"></div>
+
   <article class="max-w-5xl mx-auto px-6 py-10">
     <!-- Article header card -->
     <header class="glass rounded-card overflow-hidden mb-10">
       {cover && (
         <div class="relative h-64 sm:h-80 overflow-hidden">
-          <img src={cover} alt={title} class="w-full h-full object-cover" loading="eager" />
+          <img src={cover} alt={title} class="w-full h-full object-cover" loading="eager" decoding="async" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
         </div>
       )}
@@ -35,14 +38,14 @@ const time = readingTime(content);
         <!-- Meta -->
         <div class="flex flex-wrap items-center gap-3 text-sm text-gray-400 dark:text-gray-500 mb-5">
           <time datetime={pubDate.toISOString()} class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
-            <span>📅</span> {formatDate(pubDate)}
+            <span>馃搮</span> {formatDate(pubDate)}
           </time>
           <span class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
-            <span>⏱️</span> {time}
+            <span>鈴憋笍</span> {time}
           </span>
           {updatedDate && (
             <span class="flex items-center gap-1.5 glass-sm px-3 py-1 rounded-tag">
-              <span>✏️</span> 更新于 {formatDate(updatedDate)}
+              <span>鉁忥笍</span> 鏇存柊浜?{formatDate(updatedDate)}
             </span>
           )}
         </div>
@@ -59,15 +62,29 @@ const time = readingTime(content);
         <div class="flex flex-wrap gap-2">
           {tags.map((tag) => (
             <a
-              href={`/tags/${tag}`}
+              href={/tags/}
               class="px-4 py-1.5 text-sm rounded-tag bg-sakura-50/80 text-sakura-500 hover:bg-sakura-100 dark:bg-sakura-900/20 dark:text-sakura-400 dark:hover:bg-sakura-900/30 border border-sakura-200/50 dark:border-sakura-800/30 transition-all duration-300"
             >
-              ✦ {tag}
+              鉁?{tag}
             </a>
           ))}
         </div>
       </div>
     </header>
+
+    <!-- Breadcrumb navigation -->
+    <nav class="mb-6 text-sm" aria-label="Breadcrumb">
+      <ol class="flex items-center gap-2 text-gray-400 dark:text-gray-500">
+        <li><a href="/" class="hover:text-sakura-500 transition-colors">棣栭〉</a></li>
+        <li><span class="mx-1">/</span></li>
+        <li><a href="/blog" class="hover:text-sakura-500 transition-colors">鏂囩珷</a></li>
+        <li><span class="mx-1">/</span></li>
+        <li class="text-gray-600 dark:text-gray-300 truncate max-w-[200px]" aria-current="page">{title}</li>
+      </ol>
+    </nav>
+
+    <!-- KaTeX styles (only loaded on post pages) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
 
     <!-- Article body -->
     <div class="flex gap-8">
@@ -95,8 +112,71 @@ const time = readingTime(content);
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
-        返回文章列表
+        杩斿洖鏂囩珷鍒楄〃
       </a>
     </div>
   </article>
+
+  <!-- Reading progress + Code copy + Mermaid scripts -->
+  <script is:inline>
+    // Reading progress bar
+    (function() {
+      const article = document.querySelector('article');
+      const progressBar = document.getElementById('reading-progress');
+      if (!article || !progressBar) return;
+
+      const updateProgress = function() {
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight;
+        const scrolled = Math.max(0, -rect.top + 64);
+        const pct = Math.min(Math.max((scrolled / total) * 100, 0), 100);
+        progressBar.style.width = pct + '%';
+        progressBar.setAttribute('aria-valuenow', Math.round(pct));
+      };
+
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    })();
+
+    // Code block copy buttons
+    (function() {
+      document.querySelectorAll('.prose pre').forEach(function(pre) {
+        var btn = document.createElement('button');
+        btn.className = 'copy-code-btn';
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        btn.setAttribute('aria-label', 'Copy code');
+        btn.title = 'Copy code';
+        pre.style.position = 'relative';
+        pre.appendChild(btn);
+
+        btn.addEventListener('click', function() {
+          var code = pre.querySelector('code');
+          var text = code ? code.textContent : pre.textContent;
+          navigator.clipboard.writeText(text).then(function() {
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+            btn.style.color = '#4ade80';
+            setTimeout(function() {
+              btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+              btn.style.color = '';
+            }, 2000);
+          });
+        });
+      });
+    })();
+
+    // Mermaid lazy rendering
+    (function() {
+      var diagrams = document.querySelectorAll('.language-mermaid');
+      if (diagrams.length === 0) return;
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('language-mermaid');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '200px' });
+      diagrams.forEach(function(el) { observer.observe(el); });
+    })();
+  </script>
 </BaseLayout>

@@ -1,4 +1,4 @@
----
+﻿---
 interface Props {
   headings: { depth: number; slug: string; text: string }[];
 }
@@ -8,19 +8,20 @@ const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 {filteredHeadings.length > 0 && (
-  <nav class="hidden xl:block sticky top-24 self-start w-56">
+  <nav id="toc-nav" class="hidden xl:block sticky top-24 self-start w-56" aria-label="文章目录">
     <div class="glass rounded-card p-5">
       <h4 class="text-sm font-bold text-gradient-sakura mb-4 flex items-center gap-2">
-        <span>📑</span> 目录
+        <span>馃搼</span> 目录
       </h4>
       <ul class="space-y-2 text-sm">
         {filteredHeadings.map((heading) => (
           <li class:list={[heading.depth === 3 && 'ml-4']}>
             <a
-              href={`#${heading.slug}`}
-              class="block py-1 text-gray-400 hover:text-sakura-500 dark:text-gray-500 dark:hover:text-sakura-400 transition-colors duration-200"
+              href={#}
+              class="toc-link block py-1 text-gray-400 hover:text-sakura-500 dark:text-gray-500 dark:hover:text-sakura-400 transition-colors duration-200 data-[active=true]:text-sakura-500 dark:data-[active=true]:text-sakura-400 data-[active=true]:font-medium"
+              data-target={heading.slug}
             >
-              {heading.depth === 3 && <span class="text-sakura-300 mr-1">·</span>}
+              {heading.depth === 3 && <span class="text-sakura-300 mr-1">路</span>}
               {heading.text}
             </a>
           </li>
@@ -29,3 +30,43 @@ const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
     </div>
   </nav>
 )}
+
+<script is:inline>
+  // IntersectionObserver for scroll-based heading highlight
+  (function() {
+    const links = document.querySelectorAll('.toc-link');
+    if (links.length === 0) return;
+
+    const headings = [];
+    links.forEach(function(link) {
+      var target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target) headings.push({ el: target, link: link });
+    });
+
+    if (headings.length === 0) return;
+
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var matched = headings.find(function(h) { return h.el === entry.target; });
+        if (!matched) return;
+        if (entry.isIntersecting) {
+          links.forEach(function(l) { l.setAttribute('data-active', 'true'); });
+          matched.link.setAttribute('data-active', 'true');
+          // Auto-scroll TOC to keep active link visible
+          var nav = matched.link.closest('nav');
+          if (nav) {
+            var rect = matched.link.getBoundingClientRect();
+            var navRect = nav.getBoundingClientRect();
+            if (rect.bottom > navRect.bottom - 10) {
+              nav.scrollTop += rect.bottom - navRect.bottom + 10;
+            } else if (rect.top < navRect.top + 10) {
+              nav.scrollTop -= navRect.top - rect.top + 10;
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-80px 0px -60% 0px', threshold: 0 });
+
+    headings.forEach(function(h) { observer.observe(h.el); });
+  })();
+</script>

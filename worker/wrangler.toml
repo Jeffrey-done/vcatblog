@@ -1,0 +1,15 @@
+name = "vcatblog-telegram-bot"
+main = "src/index.js"
+compatibility_date = "2026-07-15"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "BOT_KV"
+id = "replace-with-kv-namespace-id"
+
+[vars]
+# Keep these values non-secret. Put tokens in `wrangler secret put`.
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+GITHUB_BRANCH = "main"

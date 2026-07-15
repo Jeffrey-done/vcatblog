@@ -1,4 +1,4 @@
----
+﻿---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/PostCard.astro';
 import { getCollection } from 'astro:content';
@@ -9,37 +9,42 @@ const posts = (await getCollection('blog'))
 
 const PAGE_SIZE = 10;
 const totalPages = Math.ceil(posts.length / PAGE_SIZE);
-const currentPosts = posts.slice(0, PAGE_SIZE);
+const currentPage = parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1;
+const startIndex = (currentPage - 1) * PAGE_SIZE;
+const currentPosts = posts.slice(startIndex, startIndex + PAGE_SIZE);
 ---
 
 <BaseLayout title="VCATBLOG" description="一个轻量、快速、易于部署的静态博客">
+  <!-- Pagination SEO links -->
+  {currentPage > 1 && <link rel="prev" href={currentPage === 2 ? '/' : /?page=} />}
+  {currentPage < totalPages && <link rel="next" href={/?page=} />}
+
   <div class="max-w-5xl mx-auto px-6 py-10">
     <!-- Hero Section -->
     <section class="mb-14">
       <div class="glass rounded-card p-10 relative overflow-hidden">
         <!-- Decorative floating elements -->
-        <div class="absolute top-6 right-8 text-3xl opacity-20 animate-float">🌸</div>
-        <div class="absolute bottom-6 right-24 text-2xl opacity-15 animate-float-delayed">✦</div>
-        <div class="absolute top-12 right-44 text-xl opacity-10 animate-float" style="animation-delay: 1.5s">♡</div>
+        <div class="absolute top-6 right-8 text-3xl opacity-20 animate-float" aria-hidden="true">馃尭</div>
+        <div class="absolute bottom-6 right-24 text-2xl opacity-15 animate-float-delayed" aria-hidden="true">鉁?/div>
+        <div class="absolute top-12 right-44 text-xl opacity-10 animate-float" style="animation-delay: 1.5s" aria-hidden="true">鈾?/div>
 
         <div class="relative z-10">
           <div class="flex items-center gap-3 mb-4">
-            <div class="w-14 h-14 rounded-card bg-gradient-to-br from-sakura-400 to-lavender-400 flex items-center justify-center text-white text-2xl font-bold shadow-glow animate-float">
+            <div class="w-14 h-14 rounded-card bg-gradient-to-br from-sakura-400 to-lavender-400 flex items-center justify-center text-white text-2xl font-bold shadow-glow animate-float" aria-hidden="true">
               V
             </div>
             <div>
               <h1 class="text-3xl sm:text-4xl font-bold">
                 <span class="text-gray-800 dark:text-gray-100">你好呀 </span>
-                <span class="text-gradient-sakura">✧</span>
+                <span class="text-gradient-sakura" aria-hidden="true">鉁?/span>
                 <span class="text-gray-800 dark:text-gray-100"> 我是 </span>
                 <span class="text-gradient-warm">VCAT</span>
               </h1>
             </div>
           </div>
           <p class="text-gray-500 dark:text-gray-400 max-w-xl leading-relaxed">
-            这里是我的小天地，记录技术探索、代码笔记和生活碎片 ♡
-            <br/>
-            <span class="text-sm opacity-70">使用 Astro 构建 · 部署在 Cloudflare Pages</span>
+            这里是我的小天地，记录技术探索、代码笔记和生活碎片 鈾;            <br/>
+            <span class="text-sm opacity-70">使用 Astro 构建 路 部署在 Cloudflare Pages</span>
           </p>
         </div>
       </div>
@@ -48,13 +53,13 @@ const currentPosts = posts.slice(0, PAGE_SIZE);
     <!-- Posts Section -->
     <section>
       <div class="flex items-center gap-3 mb-8">
-        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">📝 最新文章</h2>
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">馃摑 最新文章</h2>
         <div class="flex-1 h-px bg-gradient-to-r from-sakura-200/60 to-transparent dark:from-sakura-800/30"></div>
       </div>
 
       <div class="grid gap-6 sm:grid-cols-2">
         {currentPosts.map((post, i) => (
-          <div class="fade-in-up" style={`animation-delay: ${i * 0.1}s`}>
+          <div class="fade-in-up" style={nimation-delay: \s} role="article">
             <PostCard
               title={post.data.title}
               description={post.data.description}
@@ -62,6 +67,7 @@ const currentPosts = posts.slice(0, PAGE_SIZE);
               tags={post.data.tags}
               slug={post.slug}
               cover={post.data.cover}
+              index={startIndex + i}
             />
           </div>
         ))}
@@ -69,27 +75,29 @@ const currentPosts = posts.slice(0, PAGE_SIZE);
 
       {posts.length === 0 && (
         <div class="glass rounded-card p-16 text-center">
-          <p class="text-gray-400 text-6xl mb-4">🌸</p>
+          <p class="text-gray-400 text-6xl mb-4" aria-hidden="true">馃尭</p>
           <p class="text-gray-400">还没有文章，快去写第一篇吧！</p>
         </div>
       )}
 
       {totalPages > 1 && (
-        <div class="flex justify-center gap-2 mt-10">
+        <nav aria-label="分页导航" class="flex justify-center gap-2 mt-10">
           {Array.from({ length: totalPages }, (_, i) => (
             <a
-              href={i === 0 ? '/' : `/?page=${i + 1}`}
+              href={i === 0 ? '/' : /?page=}
               class:list={[
                 'w-10 h-10 rounded-btn flex items-center justify-center text-sm font-medium transition-all duration-300',
-                i === 0
+                i + 1 === currentPage
                   ? 'bg-gradient-to-br from-sakura-400 to-lavender-400 text-white shadow-glow'
                   : 'glass text-gray-500 hover:text-sakura-500',
               ]}
+              aria-label={第 \ 页 + (i + 1 === currentPage ? '（当前页）' : '')}
+              aria-current={i + 1 === currentPage ? 'page' : undefined}
             >
               {i + 1}
             </a>
           ))}
-        </div>
+        </nav>
       )}
     </section>
   </div>
